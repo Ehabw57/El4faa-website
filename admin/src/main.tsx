@@ -5,12 +5,26 @@ import "./styles/index.css";
 import { router } from "./app/router";
 import { RouterProvider } from "react-router-dom";
 import { Providers } from "./app/providers";
+import { setUnauthorizedHandler } from "./services/apiClient";
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    {/* <App /> */}
-    <Providers>
-      <RouterProvider router={router} />
-    </Providers>
-  </StrictMode>,
-);
+setUnauthorizedHandler(() => {
+  void router.navigate("/login", { replace: true });
+});
+
+async function enableMocking() {
+  if (!import.meta.env.DEV || import.meta.env.VITE_USE_MOCK !== "true") return;
+
+  const { startMockWorker } = await import("./services/mocks/browser");
+  await startMockWorker();
+}
+
+enableMocking().then(() => {
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      {/* <App /> */}
+      <Providers>
+        <RouterProvider router={router} />
+      </Providers>
+    </StrictMode>,
+  );
+});

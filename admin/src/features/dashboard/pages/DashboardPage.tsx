@@ -14,8 +14,24 @@ import { useState } from "react";
 import { useToast } from "../../../hooks/useToast";
 import { ConfirmDialog } from "../../../components/feedback/ConfirmDialog";
 import { Pagination } from "../../../components/ui/Pagination";
+import { getCurrentUser, login, logout } from "../../auth/auth.service";
 
 export function DashboardPage() {
+  /////////
+  async function runAuthTest() {
+    console.log("1) قبل الدخول:", await getCurrentUser());
+    await login({ username: "admin", password: "password" });
+    console.log("2) بعد الدخول:", await getCurrentUser());
+    await logout();
+    console.log("3) بعد الخروج:", await getCurrentUser());
+
+    try {
+      await login({ username: "admin", password: "غلط" });
+    } catch (error) {
+      console.log("4) كلمة سر غلط:", error);
+    }
+  }
+  ///////////////////////
   const [open, setOpen] = useState(false);
   const { showToast } = useToast();
   const [page, setPage] = useState(1);
@@ -88,6 +104,10 @@ export function DashboardPage() {
           onPageChange={setPage}
           summary="عرض 20 من أصل 400 بند احتياج"
         />
+        <hr />
+        <br />
+        <br />
+        <Button onClick={runAuthTest}>تجربة الـ Auth</Button>
       </div>
     </>
   );
